@@ -1,0 +1,194 @@
+import bpy, bmesh, math, json
+from mathutils import Vector
+
+PALETTE = {"red":"#d93a34","red_dark":"#a82a26","white":"#f2f2f2","cream":"#ece4d2","plaster":"#e6dcc6","dark":"#2b2f36","black":"#1c1e22","gray":"#9aa3ad","gray_dark":"#6c747e","metal":"#8f98a3","metal_light":"#c3cad2","glass":"#7fd4ff","glass_dark":"#3d7ea6","yellow":"#f5c542","orange":"#f08a2c","gold":"#f0b429","asphalt":"#3b3f46","asphalt_light":"#4a4f57","line_white":"#f4f4f4","line_yellow":"#f2c230","brick":"#b5533c","roof_red":"#a83b32","roof_blue":"#3d6fb5","roof_green":"#3f7d4f","wood":"#8a5a34","wood_dark":"#5e3d22","wood_light":"#b98a56","door":"#4a3423","leaf":"#3f8f3f","leaf_dark":"#2f6b34","leaf_light":"#6fbf4f","leaf_yellow":"#9fbf3f","trunk":"#6b4a2b","trunk_white":"#e8e4da","sand":"#e3c078","sand_dark":"#cfa45c","sandstone":"#d9b36a","stone":"#9a9a94","stone_dark":"#6f6f6a","snow":"#f4f8fb","cactus":"#4e9a4a","cactus_dark":"#3a7a3a","cloud":"#ffffff","cloud_shade":"#dfe8f2","lamp":"#ffe08a","red_light":"#e03b3b","green_light":"#3bd16a","sail":"#f6f1e4","hull":"#2f5d8a"}
+GROUPS = {}
+GROUPS["aircraft"] = [
+{"name":"aircraft_body","voxel":0.5,"pos":[0,0,0],"ops":[
+["b",-2,1,-6,1,4,5,"white"],
+["b",-2,1,6,1,3,8,"white"],
+["b",-2,1,8,1,3,8,"gray"],
+["b",-1,2,-10,0,3,-7,"white"],
+["b",-2,2,-6,1,2,5,"red"],
+["b",-2,4,1,1,5,4,"glass"],
+["b",-12,5,-2,11,5,2,"white"],
+["b",-12,5,-2,-12,5,2,"red"],
+["b",11,5,-2,11,5,2,"red"],
+["b",-4,3,-10,3,3,-8,"red"],
+["b",-1,4,-10,0,7,-8,"red"],
+["b",-1,8,-10,0,8,-9,"red"],
+["b",-4,1,0,-4,4,0,"gray"],
+["b",3,1,0,3,4,0,"gray"],
+["b",-5,0,-1,-3,0,0,"black"],
+["b",2,0,-1,4,0,0,"black"],
+["b",-1,0,6,0,0,7,"black"]
+]},
+{"name":"aircraft_prop","voxel":0.5,"pos":[0,1.5,4.75],"ops":[
+["b",-1,-5,0,0,4,0,"dark"],
+["b",-1,-5,0,0,-5,0,"yellow"],
+["b",-1,4,0,0,4,0,"yellow"],
+["b",-1,-1,0,0,0,0,"gray"]
+]}
+]
+ASSET_DIR = "F:/Workspace/TestProject/apps/voxel-flight/assets/models"
+BLEND_NAME = "aircraft.blend"
+
+
+def srgb_to_lin(c):
+    if c <= 0.04045:
+        return c / 12.92
+    return ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_lin(h):
+    if h[0] == '#':
+        h = h[1:]
+    r = int(h[0:2], 16) / 255.0
+    g = int(h[2:4], 16) / 255.0
+    b = int(h[4:6], 16) / 255.0
+    return (srgb_to_lin(r), srgb_to_lin(g), srgb_to_lin(b))
+
+
+LIN = {}
+for _name in PALETTE:
+    LIN[_name] = hex_lin(PALETTE[_name])
+
+# 六个面：方向 + 逆时针（从外侧看）四角偏移，与 tools/blender/models.js 的 FACES 逐字一致
+FACES = [
+    ((1, 0, 0), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
+    ((-1, 0, 0), ((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0))),
+    ((0, 1, 0), ((0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0))),
+    ((0, -1, 0), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))),
+    ((0, 0, 1), ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))),
+    ((0, 0, -1), ((0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)))
+]
+
+
+def build_grid(ops):
+    g = {}
+    for op in ops:
+        kind = op[0]
+        if kind == 'b' or kind == 'd':
+            x0 = min(op[1], op[4])
+            x1 = max(op[1], op[4])
+            y0 = min(op[2], op[5])
+            y1 = max(op[2], op[5])
+            z0 = min(op[3], op[6])
+            z1 = max(op[3], op[6])
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    for z in range(z0, z1 + 1):
+                        if kind == 'b':
+                            g[(x, y, z)] = op[7]
+                        elif (x, y, z) in g:
+                            del g[(x, y, z)]
+        else:
+            g[(op[1], op[2], op[3])] = op[4]
+    return g
+
+
+def to_blender(x, y, z):
+    # 作者空间（= glTF/three：y 向上、z 朝前）→ Blender（Z 向上）；导出 +Y-up 时正好还原
+    return (x, -z, y)
+
+
+def make_material():
+    mat = bpy.data.materials.new('VoxelMat')
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get('Principled BSDF')
+    if bsdf is None:
+        bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    attr = nt.nodes.new('ShaderNodeVertexColor')
+    attr.layer_name = 'Col'
+    nt.links.new(attr.outputs['Color'], bsdf.inputs['Base Color'])
+    return mat
+
+
+def wipe_scene():
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for me in list(bpy.data.meshes):
+        bpy.data.meshes.remove(me)
+    for ma in list(bpy.data.materials):
+        bpy.data.materials.remove(ma)
+    for ca in list(bpy.data.cameras):
+        bpy.data.cameras.remove(ca)
+    for li in list(bpy.data.lights):
+        bpy.data.lights.remove(li)
+
+
+def build_object(model, mat):
+    g = build_grid(model['ops'])
+    s = model['voxel']
+    bm = bmesh.new()
+    vcache = {}
+    col_layer = bm.loops.layers.float_color.new('Col')
+    faces = 0
+    for key in g:
+        i, j, k = key
+        color = LIN[g[key]]
+        for d, corners in FACES:
+            if (i + d[0], j + d[1], k + d[2]) in g:
+                continue
+            vs = []
+            for c in corners:
+                ck = (i + c[0], j + c[1], k + c[2])
+                v = vcache.get(ck)
+                if v is None:
+                    v = bm.verts.new(to_blender(ck[0] * s, ck[1] * s, ck[2] * s))
+                    vcache[ck] = v
+                vs.append(v)
+            f = bm.faces.new(vs)
+            f.material_index = 0
+            for loop in f.loops:
+                loop[col_layer] = (color[0], color[1], color[2], 1.0)
+            faces += 1
+    me = bpy.data.meshes.new(model['name'])
+    bm.to_mesh(me)
+    bm.free()
+    # 必须把颜色属性标记为 active / render，导出器才会写 COLOR_0（实测：否则 GLB 里没有顶点色）
+    me.color_attributes.active_color_index = 0
+    me.color_attributes.render_color_index = 0
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(model['name'], me)
+    ob.location = to_blender(model['pos'][0], model['pos'][1], model['pos'][2])
+    bpy.context.scene.collection.objects.link(ob)
+    return faces, len(g)
+
+
+def export_glb(target, names):
+    for ob in bpy.context.scene.objects:
+        ob.select_set(ob.name in names)
+    bpy.ops.export_scene.gltf(
+        filepath=target, export_format='GLB', use_selection=True,
+        export_yup=True, export_apply=False,
+        export_vertex_color='ACTIVE', export_all_vertex_colors=False,
+        export_active_vertex_color_when_no_material=True,
+        export_normals=True, export_texcoords=False,
+        export_materials='EXPORT', export_animations=False,
+        export_cameras=False, export_lights=False, export_extras=False)
+
+
+def run():
+    wipe_scene()
+    mat = make_material()
+    manifest = {}
+    for group in GROUPS:
+        rows = []
+        for model in GROUPS[group]:
+            faces, voxels = build_object(model, mat)
+            rows.append({'name': model['name'], 'voxel': model['voxel'],
+                         'pos': model['pos'], 'voxels': voxels, 'faces': faces})
+        manifest[group] = rows
+    bpy.context.view_layer.update()
+    for group in GROUPS:
+        names = [m['name'] for m in GROUPS[group]]
+        target = ASSET_DIR + '/' + group + '.glb'
+        export_glb(target, names)
+        print('EXPORTED ' + target)
+    bpy.ops.wm.save_as_mainfile(filepath=ASSET_DIR + '/' + BLEND_NAME, copy=True)
+    print('MANIFEST ' + json.dumps(manifest))
+
+
+run()

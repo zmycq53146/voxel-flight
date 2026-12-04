@@ -1,0 +1,11 @@
+# 录制 / 验收的中间产物（record_demo.js 会自行创建目录）
+tools/tmp/
+
+# 依赖、缓存与日志
+node_modules/
+*.log
+*.blend1
+
+# 系统文件
+.DS_Store
+Thumbs.db

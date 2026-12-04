@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方块航线 · 体素飞行</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='4' y='14' width='24' height='4' fill='%23f2f2f2'/%3E%3Crect x='13' y='8' width='6' height='14' fill='%23d93a34'/%3E%3Crect x='22' y='10' width='4' height='5' fill='%23d93a34'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="scene" aria-label="3D 飞行场景"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="crosshair" aria-hidden="true"></div>
+
+  <!-- 加载遮罩 -->
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p id="loading-text">正在生成世界…</p>
+    <div class="bar"><i id="loading-bar"></i></div>
+    <p id="loading-sub" class="sub"></p>
+  </div>
+
+  <!-- 错误兜底 -->
+  <div id="fatal" class="fatal" hidden>
+    <div class="fatal-card">
+      <h2>⚠️ 无法启动</h2>
+      <p id="fatal-msg"></p>
+      <p class="hint">本游戏需要支持 WebGL 的浏览器；请直接双击 index.html 或用本地静态服务器打开。</p>
+    </div>
+  </div>
+
+  <!-- 顶栏 -->
+  <header class="hud-top" id="hud-top" hidden>
+    <div class="brand">
+      <span class="logo">🛩️</span>
+      <div>
+        <h1>方块航线</h1>
+        <p>体素飞行 · 起飞 → 自由飞行 → 返航降落</p>
+      </div>
+    </div>
+    <div class="stat-bar">
+      <div class="stat"><b id="hud-fps">0</b><span>FPS</span></div>
+      <button class="icon-btn" id="btn-env" type="button" title="天气与画面 (O)">🌦️</button>
+      <button class="icon-btn" id="btn-audio" type="button" title="声音 (V)">🔊</button>
+      <button class="icon-btn" id="btn-autopilot" type="button" title="自动返航 (F)">🧭</button>
+      <button class="icon-btn" id="btn-camera" type="button" title="切换视角 (C)">🎥</button>
+      <button class="icon-btn" id="btn-pause" type="button" title="暂停 (P)">⏸</button>
+      <button class="icon-btn" id="btn-help" type="button" title="操作说明 (H)">?</button>
+    </div>
+  </header>
+
+  <!-- 天气与画面控制面板 -->
+  <section id="panel-env" class="panel-env" hidden>
+    <h2>天气与画面</h2>
+    <div class="chips" id="wx-buttons"></div>
+    <label class="row"><span>天气强度</span><input type="range" id="wx-intensity" min="0.2" max="1.6" step="0.05" value="1" /><b id="wx-intensity-val">1.00</b></label>
+    <label class="row"><span>风速</span><input type="range" id="wx-wind" min="0" max="25" step="1" value="3" /><b id="wx-wind-val">3 m/s</b></label>
+    <label class="row"><span>风向</span><input type="range" id="wx-wind-dir" min="0" max="359" step="5" value="250" /><b id="wx-wind-dir-val">250°</b></label>
+    <p class="info" id="wx-info"></p>
+    <h3>画面</h3>
+    <div class="chips" id="gfx-quality"></div>
+    <label class="row"><span>互动特效</span><input type="range" id="gfx-fx" min="0" max="2" step="0.05" value="1" /><b id="gfx-fx-val">1.00</b></label>
+    <label class="row"><span>后处理</span><input type="range" id="gfx-post" min="0" max="1.5" step="0.05" value="1" /><b id="gfx-post-val">1.00</b></label>
+    <label class="row"><span>泛光</span><input type="range" id="gfx-bloom" min="0" max="1.5" step="0.05" value="0.55" /><b id="gfx-bloom-val">0.55</b></label>
+    <label class="check"><input type="checkbox" id="gfx-fx-on" checked /><span>扬尘 / 水花 / 尾迹等互动特效</span></label>
+    <label class="check"><input type="checkbox" id="gfx-auto" checked /><span>帧率过低时自动降档</span></label>
+  </section>
+
+  <!-- 声音控制面板 -->
+  <section id="panel-audio" class="panel-env panel-audio" hidden>
+    <h2>声音</h2>
+    <label class="row"><span>总音量</span><input type="range" id="aud-master" min="0" max="1" step="0.05" value="0.8" /><b id="aud-master-val">80%</b></label>
+    <label class="row"><span>音效</span><input type="range" id="aud-sfx" min="0" max="1" step="0.05" value="0.9" /><b id="aud-sfx-val">90%</b></label>
+    <label class="row"><span>音乐</span><input type="range" id="aud-music" min="0" max="1" step="0.05" value="0.55" /><b id="aud-music-val">55%</b></label>
+    <label class="check"><input type="checkbox" id="aud-mute" /><span>静音（M）</span></label>
+    <p class="info" id="aud-info"></p>
+  </section>
+
+  <!-- 左：飞行数据 -->
+  <section class="hud-left" id="hud-left" hidden>
+    <div class="gauge"><span class="label">速度</span><b id="hud-speed">0</b><span class="unit">km/h</span></div>
+    <div class="gauge"><span class="label">高度</span><b id="hud-alt">0</b><span class="unit">m</span></div>
+    <div class="gauge"><span class="label">离地</span><b id="hud-agl">0</b><span class="unit">m</span></div>
+    <div class="gauge"><span class="label">升降</span><b id="hud-vs">0.0</b><span class="unit">m/s</span></div>
+    <div class="throttle">
+      <span class="label">油门</span>
+      <div class="tbar"><i id="hud-throttle"></i></div>
+      <b id="hud-throttle-num">0%</b>
+    </div>
+    <div class="airport">
+      <span class="label">机场</span>
+      <b id="hud-airport-dist">0.0</b><span class="unit">km</span>
+      <span class="label">方位</span><b id="hud-airport-brg">0</b><span class="unit">°</span>
+    </div>
+    <!-- 每行必须自带容器：扁平的 span/b 序列会被 grid 自动排布按列填满换行，导致标签与数值串列 -->
+    <div class="env">
+      <div class="env-row"><span class="label">天气</span><span class="env-val"><b id="hud-weather">晴朗</b></span></div>
+      <div class="env-row"><span class="label">风</span><span class="env-val"><b id="hud-wind">3</b><span class="unit">m/s</span></span></div>
+      <div class="env-row"><span class="label">能见度</span><span class="env-val"><b id="hud-vis">8.7</b><span class="unit">km</span></span></div>
+    </div>
+    <div class="weapons">
+      <div class="wp"><span class="label">机枪 <kbd>J</kbd></span><b id="hud-gun">∞</b></div>
+      <div class="wp"><span class="label">导弹 <kbd>K</kbd></span><b id="hud-missiles">8</b></div>
+      <div class="wp"><span class="label">靶标</span><b id="hud-targets">0/36</b></div>
+    </div>
+  </section>
+
+  <!-- 顶部中间：状态 + 罗盘 -->
+  <section class="hud-center" id="hud-center" hidden>
+    <div id="hud-status" class="status">停机待命</div>
+    <canvas id="hud-compass" width="560" height="56"></canvas>
+    <div id="hud-warn" class="warn" hidden></div>
+  </section>
+
+  <!-- 右：任务 + 小地图 -->
+  <aside class="hud-right" id="hud-right" hidden>
+    <div class="panel">
+      <h2>任务</h2>
+      <ol class="tasks">
+        <li id="task-takeoff">从跑道起飞</li>
+        <li id="task-explore">自由飞行 · 探索地貌 <b id="hud-regions-count">0/6</b></li>
+        <li id="task-land">返回机场，在跑道降落</li>
+      </ol>
+      <div class="regions" id="hud-regions"></div>
+      <p class="landmarks" id="hud-landmarks">地标 0/0</p>
+    </div>
+      <div class="mapbox">
+      <canvas id="hud-map" width="220" height="110"></canvas>
+      <p class="maphint">整颗星球 · 上北下南 · 红点为机场与靶标</p>
+    </div>
+  </aside>
+
+  <!-- 底部：姿态仪 + 按键提示 -->
+  <section class="hud-bottom" id="hud-bottom" hidden>
+    <canvas id="hud-attitude" width="170" height="170"></canvas>
+    <div class="keys">
+      <span><kbd>S</kbd>/<kbd>↓</kbd> 拉杆抬头</span>
+      <span><kbd>W</kbd>/<kbd>↑</kbd> 推杆低头</span>
+      <span><kbd>A</kbd><kbd>D</kbd> 滚转</span>
+      <span><kbd>Q</kbd><kbd>E</kbd> 方向舵</span>
+      <span><kbd>Shift</kbd> 加油门</span>
+      <span><kbd>Z</kbd> 减油门</span>
+      <span><kbd>空格</kbd> 刹车</span>
+      <span><kbd>J</kbd> 机枪</span>
+      <span><kbd>K</kbd> 导弹</span>
+      <span><kbd>F</kbd> 自动返航</span>
+      <span><kbd>H</kbd> 帮助</span>
+      <span><kbd>M</kbd> 静音</span>
+      <span><kbd>V</kbd> 音量</span>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- 开始界面 -->
+  <div id="overlay-start" class="overlay" hidden>
+    <div class="card">
+      <h2>🛩️ 方块航线</h2>
+      <p class="lead">从机场跑道起飞，在 4.5 公里见方的体素世界里自由飞行，再回到机场降落。</p>
+      <div class="cols">
+        <div>
+          <h3>操作</h3>
+          <ul class="keylist">
+            <li><kbd>S</kbd> / <kbd>↓</kbd>　拉杆抬头（爬升）</li>
+            <li><kbd>W</kbd> / <kbd>↑</kbd>　推杆低头（俯冲）</li>
+            <li><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd>　左右滚转（转弯）</li>
+            <li><kbd>Q</kbd> <kbd>E</kbd>　方向舵（地面转向）</li>
+            <li><kbd>Shift</kbd> / <kbd>Z</kbd>　加 / 减油门</li>
+            <li><kbd>空格</kbd>　刹车（地面）</li>
+            <li><kbd>J</kbd> / 鼠标左键　机枪（曳光弹）</li>
+            <li><kbd>K</kbd> / 鼠标右键　导弹（自动锁定靶标）</li>
+            <li><kbd>C</kbd>　切换视角　<kbd>I</kbd>　反转俯仰</li>
+            <li><kbd>F</kbd>　自动返航　<kbd>G</kbd>　自动观光</li>
+            <li><kbd>R</kbd>　回到跑道　<kbd>P</kbd>　暂停　<kbd>H</kbd>　帮助</li>
+          </ul>
+        </div>
+        <div>
+          <h3>怎么飞</h3>
+          <ol class="steps">
+            <li>按住 <kbd>Shift</kbd> 把油门推满，沿跑道加速。</li>
+            <li>速度到 110 km/h 左右按住 <kbd>S</kbd> 拉杆，离地后松杆飞机会自己改平。</li>
+            <li>转弯：<kbd>A</kbd>/<kbd>D</kbd> 压坡度，飞机自动协调转弯。</li>
+            <li>返航：看右上角小地图与罗盘上的红色机场标记。</li>
+            <li>降落：对准跑道、收油门（<kbd>Z</kbd>）、小坡度下降，接地后按 <kbd>空格</kbd> 刹车，在跑道上停稳即完成。</li>
+          </ol>
+          <p class="tip">不熟练？按 <kbd>F</kbd> 让自动驾驶带你回机场降落。声音：<kbd>M</kbd> 静音，<kbd>V</kbd> 调音量。</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-start" class="primary" type="button">开始飞行</button>
+        <button id="btn-demo" type="button">自动演示（观光 + 降落）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助 -->
+  <div id="overlay-help" class="overlay" hidden>
+    <div class="card">
+      <h2>操作说明</h2>
+      <ul class="keylist wide">
+        <li><kbd>S</kbd> / <kbd>↓</kbd>　拉杆抬头　　<kbd>W</kbd> / <kbd>↑</kbd>　推杆低头</li>
+        <li><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd>　左右滚转　　<kbd>Q</kbd> <kbd>E</kbd>　方向舵</li>
+        <li><kbd>Shift</kbd>　加油门　　<kbd>Z</kbd>　减油门　　<kbd>空格</kbd>　刹车</li>
+        <li><kbd>J</kbd> / 鼠标左键　机枪　　<kbd>K</kbd> / 鼠标右键　导弹（自动锁定视野内的靶标）</li>
+        <li><kbd>C</kbd>　切换视角　　<kbd>I</kbd>　反转俯仰（当前：<b id="help-invert">关</b>）</li>
+        <li><kbd>F</kbd>　自动返航降落　　<kbd>G</kbd>　自动观光 + 降落</li>
+        <li><kbd>T</kbd>　切换天气（晴朗 → 多云 → 降雨 → 雾天 → 大风）　　<kbd>O</kbd>　天气与画面面板</li>
+        <li><kbd>[</kbd> / <kbd>]</kbd>　减小 / 增大风速</li>
+        <li><kbd>M</kbd>　静音 / 取消静音　　<kbd>V</kbd>　声音面板（总音量 / 音效 / 音乐）</li>
+        <li><kbd>R</kbd>　回到跑道重新开始　　<kbd>P</kbd> / <kbd>Esc</kbd>　暂停　　<kbd>H</kbd>　关闭本说明</li>
+      </ul>
+      <p class="lead">HUD：左侧速度 / 高度 / 离地高度 / 升降率 / 油门；顶部状态与罗盘（红色标记是机场方位）；右侧任务与地貌探索进度、小地图；底部姿态仪。</p>
+      <div class="actions"><button id="btn-help-close" class="primary" type="button">继续飞行</button></div>
+    </div>
+  </div>
+
+  <!-- 暂停 -->
+  <div id="overlay-pause" class="overlay" hidden>
+    <div class="card small">
+      <h2>已暂停</h2>
+      <div class="actions">
+        <button id="btn-resume" class="primary" type="button">继续</button>
+        <button id="btn-restart" type="button">回到跑道</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div id="overlay-result" class="overlay" hidden>
+    <div class="card small">
+      <h2 id="result-title">任务完成</h2>
+      <p id="result-text" class="lead"></p>
+      <ul class="stats" id="result-stats"></ul>
+      <div class="actions">
+        <button id="btn-again" class="primary" type="button">再飞一次</button>
+        <button id="btn-continue" type="button">继续自由飞行</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/lib/three.min.js"></script>
+  <script src="./js/noise.js"></script>
+  <script src="./js/terrain.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/voxelmesh.js"></script>
+  <script src="./js/glb.js"></script>
+  <script src="./js/model_data.js"></script>
+  <script src="./js/flight.js"></script>
+  <script src="./js/weapons.js"></script>
+  <script src="./js/autopilot.js"></script>
+  <script src="./js/weather.js"></script>
+  <script src="./js/gfx.js"></script>
+  <script src="./js/effects.js"></script>
+  <script src="./js/weatherfx.js"></script>
+  <script src="./js/groundfx.js"></script>
+  <script src="./js/hud.js"></script>
+  <script src="./js/audiomix.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+{
+ "aircraft_body": {
+  "group": "aircraft",
+  "bytes": 60556,
+  "sha1": "ca9d6326d12f1f012b3be4837e04a41f17c90c7a",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -6,
+    0,
+    -5
+   ],
+   "max": [
+    6,
+    4.5,
+    4.5
+   ]
+  },
+  "triangles": 1472
+ },
+ "aircraft_prop": {
+  "group": "aircraft",
+  "bytes": 60556,
+  "sha1": "ca9d6326d12f1f012b3be4837e04a41f17c90c7a",
+  "translation": [
+   0,
+   1.5,
+   4.75
+  ],
+  "bbox": {
+   "min": [
+    -0.5,
+    -2.5,
+    0
+   ],
+   "max": [
+    0.5,
+    2.5,
+    0.5
+   ]
+  },
+  "triangles": 128
+ },
+ "apron": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -120,
+    0,
+    -40
+   ],
+   "max": [
+    120,
+    2,
+    40
+   ]
+  },
+  "triangles": 19840
+ },
+ "fueltank": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -3
+   ],
+   "max": [
+    4,
+    9,
+    3
+   ]
+  },
+  "triangles": 664
+ },
+ "hangar": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -10,
+    0,
+    -8
+   ],
+   "max": [
+    10,
+    12,
+    8
+   ]
+  },
+  "triangles": 2848
+ },
+ "radar": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -3,
+    0,
+    -2
+   ],
+   "max": [
+    3,
+    15,
+    2
+   ]
+  },
+  "triangles": 484
+ },
+ "runway": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -400,
+    0,
+    -20
+   ],
+   "max": [
+    400,
+    2,
+    20
+   ]
+  },
+  "triangles": 33680
+ },
+ "runway_light": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -0.5,
+    0,
+    -0.5
+   ],
+   "max": [
+    0.5,
+    1,
+    0.5
+   ]
+  },
+  "triangles": 48
+ },
+ "terminal": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -13,
+    0,
+    -6
+   ],
+   "max": [
+    13,
+    11,
+    6
+   ]
+  },
+  "triangles": 2616
+ },
+ "tower": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -5,
+    0,
+    -5
+   ],
+   "max": [
+    5,
+    28,
+    5
+   ]
+  },
+  "triangles": 2032
+ },
+ "windsock": {
+  "group": "airport",
+  "bytes": 1782884,
+  "sha1": "2a5bce84dd275fb90c8d296e83063b66e7f33f7c",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -1,
+    0,
+    -1
+   ],
+   "max": [
+    7,
+    8,
+    1
+   ]
+  },
+  "triangles": 232
+ },
+ "barn": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -7,
+    0,
+    -8
+   ],
+   "max": [
+    7,
+    11,
+    8
+   ]
+  },
+  "triangles": 2008
+ },
+ "boat": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    0,
+    -6
+   ],
+   "max": [
+    2,
+    13,
+    8
+   ]
+  },
+  "triangles": 616
+ },
+ "cabin": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -5,
+    0,
+    -4
+   ],
+   "max": [
+    5,
+    9,
+    4
+   ]
+  },
+  "triangles": 740
+ },
+ "church": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -5,
+    0,
+    -10
+   ],
+   "max": [
+    5,
+    21,
+    9
+   ]
+  },
+  "triangles": 2084
+ },
+ "dock": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    -3,
+    -12
+   ],
+   "max": [
+    2,
+    6,
+    12
+   ]
+  },
+  "triangles": 680
+ },
+ "house_a": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -5,
+    0,
+    -5
+   ],
+   "max": [
+    5,
+    10,
+    5
+   ]
+  },
+  "triangles": 948
+ },
+ "house_b": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -6,
+    0,
+    -4
+   ],
+   "max": [
+    6,
+    11,
+    4
+   ]
+  },
+  "triangles": 1096
+ },
+ "house_c": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -4
+   ],
+   "max": [
+    4,
+    7,
+    4
+   ]
+  },
+  "triangles": 592
+ },
+ "pyramid": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -28,
+    0,
+    -28
+   ],
+   "max": [
+    28,
+    28,
+    28
+   ]
+  },
+  "triangles": 4860
+ },
+ "radiotower": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    0,
+    -2
+   ],
+   "max": [
+    2,
+    45,
+    2
+   ]
+  },
+  "triangles": 1632
+ },
+ "shop": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -6,
+    0,
+    -5
+   ],
+   "max": [
+    6,
+    9,
+    6
+   ]
+  },
+  "triangles": 1160
+ },
+ "silo": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    0,
+    -2
+   ],
+   "max": [
+    2,
+    13,
+    2
+   ]
+  },
+  "triangles": 448
+ },
+ "tent": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -3,
+    0,
+    -3
+   ],
+   "max": [
+    3,
+    4,
+    3
+   ]
+  },
+  "triangles": 260
+ },
+ "watertower": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -4
+   ],
+   "max": [
+    4,
+    18,
+    4
+   ]
+  },
+  "triangles": 1136
+ },
+ "windmill": {
+  "group": "buildings",
+  "bytes": 682952,
+  "sha1": "d30be6e955301a26bd5fa6a46bb8f288631b549d",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -8,
+    0,
+    -3
+   ],
+   "max": [
+    8,
+    20,
+    3
+   ]
+  },
+  "triangles": 1020
+ },
+ "birch": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -4
+   ],
+   "max": [
+    4,
+    18,
+    4
+   ]
+  },
+  "triangles": 256
+ },
+ "bush": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    0,
+    -2
+   ],
+   "max": [
+    2,
+    3,
+    2
+   ]
+  },
+  "triangles": 144
+ },
+ "cactus": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -3,
+    0,
+    -1
+   ],
+   "max": [
+    3,
+    8,
+    1
+   ]
+  },
+  "triangles": 264
+ },
+ "cloud_a": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -20,
+    0,
+    -12
+   ],
+   "max": [
+    20,
+    12,
+    12
+   ]
+  },
+  "triangles": 376
+ },
+ "cloud_b": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -12,
+    0,
+    -8
+   ],
+   "max": [
+    12,
+    8,
+    8
+   ]
+  },
+  "triangles": 160
+ },
+ "cloud_c": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -28,
+    0,
+    -8
+   ],
+   "max": [
+    28,
+    12,
+    8
+   ]
+  },
+  "triangles": 364
+ },
+ "deadtree": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -2
+   ],
+   "max": [
+    4,
+    12,
+    2
+   ]
+  },
+  "triangles": 136
+ },
+ "oak": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -8,
+    0,
+    -8
+   ],
+   "max": [
+    8,
+    18,
+    8
+   ]
+  },
+  "triangles": 496
+ },
+ "palm": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -10,
+    0,
+    -10
+   ],
+   "max": [
+    10,
+    18,
+    10
+   ]
+  },
+  "triangles": 384
+ },
+ "pine": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -6,
+    0,
+    -6
+   ],
+   "max": [
+    6,
+    16,
+    6
+   ]
+  },
+  "triangles": 336
+ },
+ "rock_a": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -4
+   ],
+   "max": [
+    6,
+    6,
+    8
+   ]
+  },
+  "triangles": 200
+ },
+ "rock_b": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -2,
+    0,
+    -2
+   ],
+   "max": [
+    4,
+    4,
+    4
+   ]
+  },
+  "triangles": 72
+ },
+ "snowpine": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -6,
+    0,
+    -6
+   ],
+   "max": [
+    6,
+    16,
+    6
+   ]
+  },
+  "triangles": 336
+ },
+ "target": {
+  "group": "nature",
+  "bytes": 176116,
+  "sha1": "6b320e91f396b849cc538ef845b0fe262eee8d34",
+  "translation": [
+   0,
+   0,
+   0
+  ],
+  "bbox": {
+   "min": [
+    -4,
+    0,
+    -4
+   ],
+   "max": [
+    4,
+    15,
+    4
+   ]
+  },
+  "triangles": 768
+ }
+}
